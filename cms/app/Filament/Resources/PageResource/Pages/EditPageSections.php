@@ -14,6 +14,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page as ResourcePage;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\DB;
 
 class EditPageSections extends ResourcePage implements HasForms
 {
@@ -83,14 +84,18 @@ class EditPageSections extends ResourcePage implements HasForms
     {
         $state = $this->form->getState();
 
-        foreach ($state['sections'] ?? [] as $key => $sectionData) {
-            $this->record->sections()
-                ->where('section_key', $key)
-                ->update(['content' => $sectionData['content'] ?? []]);
-        }
+        DB::transaction(function () use ($state): void {
+            foreach ($this->record->sections()->get() as $section) {
+                $content = $state['sections'][$section->section_key]['content'] ?? null;
+
+                if (is_array($content)) {
+                    $section->update(['content' => $content]);
+                }
+            }
+        });
 
         Notification::make()
-            ->title('Home page updated')
+            ->title('Page content updated')
             ->success()
             ->send();
     }

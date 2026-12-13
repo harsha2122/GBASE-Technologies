@@ -10,7 +10,7 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        $page = Page::with('sections')->where('slug', 'home')->firstOrFail();
+        $page = Page::with('sections')->where('slug', 'home')->where('is_published', true)->firstOrFail();
 
         $sections = $page->sections
             ->where('is_active', true)

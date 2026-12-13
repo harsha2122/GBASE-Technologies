@@ -15,7 +15,7 @@ class EquipmentPagesSeeder extends Seeder
     public function run(): void
     {
         foreach (EquipmentPagesSections::pages() as $definition) {
-            $page = Page::updateOrCreate(
+            $page = Page::firstOrCreate(
                 ['slug' => $definition['slug']],
                 [
                     'title' => $definition['title'],
@@ -25,7 +25,7 @@ class EquipmentPagesSeeder extends Seeder
                 ]
             );
 
-            $page->sections()->updateOrCreate(
+            $page->sections()->firstOrCreate(
                 ['section_key' => 'page_header'],
                 [
                     'section_type' => 'page_header',
@@ -36,7 +36,7 @@ class EquipmentPagesSeeder extends Seeder
                 ]
             );
 
-            $page->sections()->updateOrCreate(
+            $page->sections()->firstOrCreate(
                 ['section_key' => 'equipment_cards'],
                 [
                     'section_type' => 'equipment_cards',

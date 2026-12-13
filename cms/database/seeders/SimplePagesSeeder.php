@@ -11,7 +11,7 @@ class SimplePagesSeeder extends Seeder
     public function run(): void
     {
         foreach (SimplePagesSections::pages() as $pageDefinition) {
-            $page = Page::updateOrCreate(
+            $page = Page::firstOrCreate(
                 ['slug' => $pageDefinition['slug']],
                 [
                     'title' => $pageDefinition['title'],
@@ -22,7 +22,7 @@ class SimplePagesSeeder extends Seeder
             );
 
             foreach ($pageDefinition['sections'] as $order => $section) {
-                $page->sections()->updateOrCreate(
+                $page->sections()->firstOrCreate(
                     ['section_key' => $section['section_key']],
                     [
                         'section_type' => $section['section_type'],

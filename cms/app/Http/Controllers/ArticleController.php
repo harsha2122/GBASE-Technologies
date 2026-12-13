@@ -17,8 +17,10 @@ class ArticleController extends Controller
         $brandSlider = $this->sharedBrandSlider();
 
         $listingPage = Page::where('slug', 'knowledge-articles')->first();
+        abort_if($listingPage && ! $listingPage->is_published, 404);
         $sections = $listingPage
             ? $listingPage->sections()
+                ->where('is_active', true)
                 ->get()
                 ->keyBy('section_key')
                 ->map(fn ($section) => [

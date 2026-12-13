@@ -15,6 +15,7 @@ class VideoController extends Controller
             ->get();
 
         $page = Page::with('sections')->where('slug', 'knowledge-videos')->first();
+        abort_if($page && ! $page->is_published, 404);
 
         $sections = $page
             ? $page->sections

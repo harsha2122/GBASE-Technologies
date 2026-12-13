@@ -14,6 +14,8 @@ Route::post('/inquiries', [InquiryController::class, 'store'])->middleware('thro
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/brochure/download', BrochureController::class)->name('brochure.download');
 
+Route::permanentRedirect('/index.html', '/');
+
 Route::middleware(TrackPageView::class)->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/consulting.html', [ContentPageController::class, 'consulting'])->name('consulting');

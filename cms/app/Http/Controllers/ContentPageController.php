@@ -9,7 +9,7 @@ class ContentPageController extends Controller
 {
     public function show(string $slug, string $view): View
     {
-        $page = Page::with('sections')->where('slug', $slug)->firstOrFail();
+        $page = Page::with('sections')->where('slug', $slug)->where('is_published', true)->firstOrFail();
 
         $sections = $page->sections
             ->where('is_active', true)

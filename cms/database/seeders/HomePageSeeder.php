@@ -14,7 +14,7 @@ class HomePageSeeder extends Seeder
 
     public function run(): void
     {
-        $page = Page::updateOrCreate(
+        $page = Page::firstOrCreate(
             ['slug' => 'home'],
             [
                 'title' => 'Home',
@@ -27,7 +27,7 @@ class HomePageSeeder extends Seeder
         foreach (HomeSections::definitions() as $order => $section) {
             $content = $this->materializeImages($section['content'], $section['section_key']);
 
-            $page->sections()->updateOrCreate(
+            $page->sections()->firstOrCreate(
                 ['section_key' => $section['section_key']],
                 [
                     'section_type' => $section['section_type'],
