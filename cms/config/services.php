@@ -14,6 +14,11 @@ return [
     |
     */
 
+    'leadsquared' => [
+        'access_key' => env('LEADSQUARED_ACCESS_KEY'),
+        'secret_key' => env('LEADSQUARED_SECRET_KEY'),
+    ],
+
     'turnstile' => [
         'enabled' => env('TURNSTILE_ENABLED', (bool) env('TURNSTILE_SITE_KEY') && (bool) env('TURNSTILE_SECRET_KEY')),
         'site_key' => env('TURNSTILE_SITE_KEY'),

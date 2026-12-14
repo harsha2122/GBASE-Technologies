@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\CaptureLeadSquaredInquiry;
 use App\Models\Inquiry;
 use App\Support\InquiryProtection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class InquiryController extends Controller
@@ -82,10 +84,20 @@ class InquiryController extends Controller
         }
 
         try {
-            Inquiry::create($data);
+            $inquiry = Inquiry::create($data);
         } catch (\Throwable $exception) {
             Cache::forget($duplicateKey);
             throw $exception;
+        }
+
+        if (filled(config('services.leadsquared.access_key')) && filled(config('services.leadsquared.secret_key'))) {
+            try {
+                CaptureLeadSquaredInquiry::dispatch($inquiry->id)
+                    ->onConnection('database')
+                    ->onQueue('leadsquared');
+            } catch (\Throwable) {
+                Log::error('Could not queue LeadSquared capture.', ['inquiry_id' => $inquiry->id]);
+            }
         }
 
         return $this->received($request);
