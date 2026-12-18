@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\CaptureLeadSquaredInquiry;
+use App\Models\Article;
 use App\Models\Inquiry;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -13,6 +14,24 @@ use Tests\TestCase;
 class LeadSquaredCaptureTest extends TestCase
 {
     use LazilyRefreshDatabase;
+
+    public function test_knowledge_centre_pages_render_an_enquiry_form_with_the_correct_source(): void
+    {
+        config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+        $this->withoutVite();
+        $article = Article::create([
+            'title' => 'Cutting machine guide',
+            'body' => 'An introduction to cutting machines.',
+            'is_published' => true,
+        ]);
+
+        foreach (['knowledge-articles.html', 'knowledge-videos.html', 'knowledge-articles/'.$article->slug] as $source) {
+            $this->get('/'.$source)
+                ->assertOk()
+                ->assertSee('action="'.route('inquiries.store').'" data-inquiry-form', false)
+                ->assertSee('name="page_source" type="hidden" value="'.$source.'"', false);
+        }
+    }
 
     public function test_saved_enquiry_is_queued_once_and_sent_to_leadsquared(): void
     {

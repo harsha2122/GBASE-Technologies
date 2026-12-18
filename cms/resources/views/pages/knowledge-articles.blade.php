@@ -81,5 +81,11 @@
     </div>
   </div>
   <!-- Knowledge Articles Area End -->
+<div class="contact-form-area mt-3">
+  <div class="container">
+    @include('partials.inquiry-form', ['pageSource' => 'knowledge-articles.html', 'ctaHeading' => 'Send an enquiry'])
+  </div>
+</div>
+
 @include('partials.brand-slider', ['content' => $brandSlider])
 @endsection

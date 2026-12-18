@@ -89,5 +89,11 @@
   <!-- Knowledge Videos Area End -->
 <link rel="stylesheet" href="{{ asset('css/video-groups.css') }}?v=1">
 <script src="{{ asset('js/video-groups.js') }}?v=1" defer></script>
+<div class="contact-form-area mt-3">
+  <div class="container">
+    @include('partials.inquiry-form', ['pageSource' => 'knowledge-videos.html', 'ctaHeading' => 'Send an enquiry'])
+  </div>
+</div>
+
 @include('partials.brand-slider', ['content' => $brandSlider])
 @endsection

@@ -6,7 +6,13 @@ app=/var/www/backup-edudag-1/current/cms
 repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 baseline=2f170a9dbcd004288f90d1772017449a670164a6
 job=app/Jobs/CaptureLeadSquaredInquiry.php
-files=(app/Http/Controllers/InquiryController.php config/services.php)
+php_files=(app/Http/Controllers/InquiryController.php config/services.php)
+views=(
+    resources/views/pages/article-show.blade.php
+    resources/views/pages/knowledge-articles.blade.php
+    resources/views/pages/knowledge-videos.blade.php
+)
+files=("${php_files[@]}" "${views[@]}")
 
 test -f "$app/artisan"
 test -f "$app/vendor/autoload.php"
@@ -17,7 +23,9 @@ flock -n 9
 
 backup=$(mktemp -d "$HOME/gbase-leadsquared-backup.XXXXXX")
 for file in "${files[@]}" "$job"; do
-    php8.4 -l "$repo/cms/$file"
+    if [[ "$file" != *.blade.php ]]; then
+        php8.4 -l "$repo/cms/$file"
+    fi
     if sudo cmp -s "$app/$file" "$repo/cms/$file"; then
         continue
     fi
@@ -35,7 +43,7 @@ sudo tar -czf "$backup/source.tgz" -C "$app" "${files[@]}"
 printf 'Backup: %s/source.tgz\n' "$backup"
 sudo mkdir -p "$app/app/Jobs"
 sudo install -m 0644 "$repo/cms/$job" "$app/$job"
-for file in config/services.php app/Http/Controllers/InquiryController.php; do
+for file in config/services.php app/Http/Controllers/InquiryController.php "${views[@]}"; do
     if ! sudo cmp -s "$app/$file" "$repo/cms/$file"; then
         sudo cp "$repo/cms/$file" "$app/$file"
     fi
@@ -43,4 +51,5 @@ done
 
 cd "$app"
 sudo -u www-data php8.4 artisan config:cache --no-interaction
+sudo -u www-data php8.4 artisan view:clear --no-interaction
 printf 'LeadSquared code deployed from %s\n' "$(git -C "$repo" rev-parse --short HEAD)"

@@ -72,5 +72,11 @@
     </div>
   </div>
 
+<div class="contact-form-area mt-3">
+  <div class="container">
+    @include('partials.inquiry-form', ['pageSource' => \Illuminate\Support\Str::substr(request()->path(), 0, 255), 'ctaHeading' => 'Send an enquiry'])
+  </div>
+</div>
+
   @include('partials.brand-slider', ['content' => $brandSlider])
 @endsection
