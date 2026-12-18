@@ -16,8 +16,25 @@ class InquiryController extends Controller
 {
     public function store(Request $request, InquiryProtection $protection): RedirectResponse|JsonResponse
     {
+        $newsletter = $request->input('submission_type') === 'newsletter';
+
         if ($request->filled('contact_fax')) {
-            return $this->received($request);
+            return $this->received($request, newsletter: $newsletter);
+        }
+
+        if ($newsletter) {
+            $data = $request->validate([
+                'email' => ['required', 'email', 'max:255'],
+                'cf-turnstile-response' => ['nullable', 'string', 'max:2048'],
+            ]);
+            $protection->verify($request);
+
+            return $this->saveInquiry($request, $protection, [
+                'email' => strtolower(trim($data['email'])),
+                'name' => '',
+                'message' => 'Newsletter signup',
+                'page_source' => 'newsletter',
+            ], newsletter: true);
         }
 
         $data = $request->validate([
@@ -78,9 +95,14 @@ class InquiryController extends Controller
         }
         $data['message'] = $data['message'] ?? '';
 
+        return $this->saveInquiry($request, $protection, $data);
+    }
+
+    private function saveInquiry(Request $request, InquiryProtection $protection, array $data, bool $newsletter = false): RedirectResponse|JsonResponse
+    {
         $duplicateKey = $protection->duplicateKey($data);
         if (! Cache::add($duplicateKey, true, 600)) {
-            return $this->received($request, true);
+            return $this->received($request, true, $newsletter);
         }
 
         try {
@@ -100,20 +122,22 @@ class InquiryController extends Controller
             }
         }
 
-        return $this->received($request);
+        return $this->received($request, newsletter: $newsletter);
     }
 
-    private function received(Request $request, bool $duplicate = false): RedirectResponse|JsonResponse
+    private function received(Request $request, bool $duplicate = false, bool $newsletter = false): RedirectResponse|JsonResponse
     {
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => $duplicate
-                    ? 'We have already received this enquiry. There is no need to resend it.'
-                    : 'Thank you — your enquiry has been received. Our team will get back to you shortly.',
+                'message' => match (true) {
+                    $newsletter => 'Thank you for signing up for updates.',
+                    $duplicate => 'We have already received this enquiry. There is no need to resend it.',
+                    default => 'Thank you — your enquiry has been received. Our team will get back to you shortly.',
+                },
             ]);
         }
 
-        return back()->with('inquiry_sent', true);
+        return back()->with($newsletter ? 'newsletter_sent' : 'inquiry_sent', true);
     }
 }

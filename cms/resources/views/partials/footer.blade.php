@@ -19,10 +19,16 @@
                         Join our mailing list for updates on horticulture
                         engineering, products, and services.
                       </p>
-                      <form action="javascript:void(0)">
+                      <form action="{{ route('inquiries.store') }}" data-inquiry-form method="post">
+                        @csrf
+                        <input type="hidden" name="submission_type" value="newsletter" />
+                        @include('partials.inquiry-protection')
+                        @if (session('newsletter_sent'))
+                          <p role="status">Thank you for signing up for updates.</p>
+                        @endif
                         <div class="mc4wp-form-fields">
                           <div class="single-field">
-                            <input type="email" placeholder="Enter your email" required />
+                            <input name="email" type="email" placeholder="Enter your email" aria-label="Email address" required />
                           </div>
                           <button class="submit-btn" type="submit">
                             Subscribe Now
