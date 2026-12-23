@@ -21,32 +21,32 @@ files=(
 test -f "$app/artisan"
 test -f "$app/vendor/autoload.php"
 command -v php8.4 >/dev/null
-sudo -v
+sudo -n true
 exec 9>"$HOME/.gbase-cms-page-sync.lock"
 flock -n 9
 
 backup=$(mktemp -d "$HOME/gbase-cms-page-sync-backup.XXXXXX")
 for file in "${files[@]}"; do
     php8.4 -l "$repo/cms/$file"
-    if sudo cmp -s "$app/$file" "$repo/cms/$file"; then
+    if sudo -n cmp -s "$app/$file" "$repo/cms/$file"; then
         continue
     fi
     git -C "$repo" show "$baseline:cms/$file" > "$backup/baseline"
-    if ! sudo cmp -s "$app/$file" "$backup/baseline"; then
+    if ! sudo -n cmp -s "$app/$file" "$backup/baseline"; then
         printf 'STOP: live %s differs from the expected baseline. No application files changed.\n' "$file" >&2
         exit 1
     fi
 done
 
-sudo tar -czf "$backup/source.tgz" -C "$app" "${files[@]}"
+sudo -n tar -czf "$backup/source.tgz" -C "$app" "${files[@]}"
 printf 'Backup: %s/source.tgz\n' "$backup"
 for file in "${files[@]}"; do
-    if ! sudo cmp -s "$app/$file" "$repo/cms/$file"; then
-        sudo cp "$repo/cms/$file" "$app/$file"
+    if ! sudo -n cmp -s "$app/$file" "$repo/cms/$file"; then
+        sudo -n cp "$repo/cms/$file" "$app/$file"
     fi
 done
 
 cd "$app"
-sudo -u www-data php8.4 artisan route:clear --no-interaction
-sudo -u www-data php8.4 artisan route:list --name=equipment.detail --no-interaction
+sudo -n -u www-data php8.4 artisan route:clear --no-interaction
+sudo -n -u www-data php8.4 artisan route:list --name=equipment.detail --no-interaction
 printf 'GBASE CMS page sync deployed from %s\n' "$(git -C "$repo" rev-parse --short HEAD)"
