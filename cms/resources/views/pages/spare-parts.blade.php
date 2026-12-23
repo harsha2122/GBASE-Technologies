@@ -199,5 +199,33 @@
 </div>
 </div>
 <!-- Contact Form Area End -->
+<script>
+(() => {
+    const partLines = document.getElementById('part-lines');
+    const addPartRow = document.getElementById('add-part-row');
+    let nextPictureIndex = 2;
+
+    addPartRow.addEventListener('click', () => {
+        const row = partLines.rows[0].cloneNode(true);
+
+        row.querySelectorAll('input').forEach((input) => {
+            input.value = '';
+        });
+        row.querySelector('input[type="file"]').name = `part_picture_${nextPictureIndex}[]`;
+        nextPictureIndex += 1;
+
+        partLines.appendChild(row);
+        row.querySelector('input[name="part_serial_no[]"]').focus();
+    });
+
+    partLines.addEventListener('click', (event) => {
+        const removeButton = event.target.closest('.remove-part-row');
+
+        if (removeButton && partLines.rows.length > 1) {
+            removeButton.closest('tr').remove();
+        }
+    });
+})();
+</script>
 @include('partials.brand-slider', ['content' => $brandSlider])
 @endsection
